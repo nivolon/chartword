@@ -1,0 +1,457 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>chartword: backtests on quotes and latency</title>
+<meta name="description" content="chartword backtests strategies on the best bid and ask of every market at every change, at the latency you set. Self-hosted: your data stays on your servers.">
+<meta name="theme-color" content="#131722">
+<link rel="canonical" href="https://nivolon.github.io/chartword/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="chartword: backtests on quotes and latency">
+<meta property="og:description" content="Backtest strategies on the best bid and ask of every market at every change, at the latency you set. Self-hosted: your data stays on your servers.">
+<meta property="og:url" content="https://nivolon.github.io/chartword/">
+<meta property="og:image" content="https://nivolon.github.io/chartword/media/og-image.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="One trade of a triangular arbitrage backtest: bid and ask of three markets around the decision, and the fills">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="chartword: backtests on quotes and latency">
+<meta name="twitter:description" content="Backtest strategies on the best bid and ask of every market at every change, at the latency you set.">
+<meta name="twitter:image" content="https://nivolon.github.io/chartword/media/og-image.jpg">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%232962ff'/%3E%3Ctext x='16' y='21' font-family='Arial' font-size='13' font-weight='700' fill='white' text-anchor='middle'%3Ecw%3C/text%3E%3C/svg%3E">
+<link rel="preload" as="image" href="media/hero_arbitrage.jpg" fetchpriority="high">
+<style>
+  :root {
+    --bg: #131722; --surface: #1e222d; --border: #2a2e39;
+    --text: #d1d4dc; --dim: #9598a1; --accent: #2962ff; --accent-text: #82a2ff;
+    --width: 1120px;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0; background: var(--bg); color: var(--text);
+    font: 16px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  a { color: var(--accent-text); }
+  .wrap { max-width: var(--width); margin: 0 auto; padding: 0 20px; }
+
+  header.top { border-bottom: 1px solid var(--border); }
+  header.top .wrap { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+                     gap: 8px 20px; min-height: 56px; padding-top: 10px; padding-bottom: 10px; }
+  .brand { display: flex; align-items: center; gap: 10px; color: var(--text); text-decoration: none; font-weight: 600; }
+  .brand i { display: grid; place-items: center; width: 26px; height: 26px; border-radius: 6px;
+             background: var(--accent); color: #fff; font: 700 12px/1 system-ui, sans-serif; font-style: normal; }
+  nav { display: flex; flex-wrap: wrap; gap: 4px 20px; }
+  nav a { color: var(--dim); text-decoration: none; font-size: 15px; }
+  nav a:hover { color: var(--text); }
+
+  .hero { padding: 56px 0 24px; }
+  h1 { font-size: clamp(30px, 4.6vw, 48px); line-height: 1.15; margin: 0 0 16px; letter-spacing: -0.01em; max-width: 18em; }
+  .lead { font-size: clamp(17px, 2vw, 19px); color: var(--dim); max-width: 40em; margin: 0 0 12px; }
+  .audience { color: var(--text); max-width: 40em; margin: 0 0 24px; }
+  .actions { display: flex; flex-wrap: wrap; gap: 12px; margin: 0 0 32px; }
+
+  figure { margin: 0; }
+  .clip {
+    position: relative; border: 1px solid var(--border); border-radius: 8px; overflow: hidden;
+    background: var(--surface); aspect-ratio: 1280 / 764;
+  }
+  .clip video { display: block; width: 100%; height: 100%; object-fit: contain; }
+  figcaption { color: var(--dim); font-size: 14px; margin-top: 10px; }
+
+  section.feature { padding: 56px 0; border-top: 1px solid var(--border); }
+  .feature .wrap { display: grid; gap: 24px; grid-template-columns: 1fr; }
+  .feature h2 { font-size: clamp(22px, 2.6vw, 28px); margin: 0 0 8px; }
+  .feature p { margin: 0; color: var(--dim); max-width: 36em; }
+  @media (min-width: 900px) {
+    .feature .wrap { grid-template-columns: 1fr 2fr; align-items: center; gap: 40px; }
+    .feature:nth-of-type(even) .text { order: 2; }
+  }
+
+  .plain { padding: 56px 0; border-top: 1px solid var(--border); }
+  .plain h2 { font-size: clamp(22px, 2.6vw, 28px); margin: 0 0 20px; }
+  .points { display: grid; gap: 16px; grid-template-columns: 1fr; padding: 0; margin: 0; list-style: none; }
+  @media (min-width: 760px) { .points { grid-template-columns: repeat(2, 1fr); } }
+  .points li { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 18px 20px; }
+  .points h3 { margin: 0 0 6px; font-size: 17px; }
+  .points p { margin: 0; color: var(--dim); font-size: 15px; }
+
+  .contact p { color: var(--dim); max-width: 40em; margin: 0 0 20px; }
+
+  .demo p { color: var(--dim); max-width: 40em; margin: 0 0 20px; }
+  .lite { position: relative; display: block; width: 100%; aspect-ratio: 16 / 9; padding: 0; border: 1px solid var(--border);
+          border-radius: 8px; overflow: hidden; background: var(--surface) center / cover no-repeat; cursor: pointer; }
+  .lite img { display: block; width: 100%; height: 100%; object-fit: cover; }
+  .lite .play { position: absolute; left: 50%; top: 50%; width: 76px; height: 54px; margin: -27px 0 0 -38px;
+                border-radius: 12px; background: rgba(19, 23, 34, 0.85); border: 1px solid var(--border); }
+  .lite .play::after { content: ""; position: absolute; left: 31px; top: 15px; border-style: solid;
+                       border-width: 12px 0 12px 20px; border-color: transparent transparent transparent #fff; }
+  .lite:hover .play, .lite:focus-visible .play { background: var(--accent); }
+  .lite iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+  .button { display: inline-block; background: var(--accent); color: #fff; text-decoration: none;
+            padding: 12px 20px; border-radius: 6px; font-weight: 600; }
+  .button:hover { background: #1e53e5; }
+  .button.outline { background: transparent; color: var(--text); border: 1px solid var(--border); padding: 11px 19px; }
+  .button.outline:hover { border-color: var(--accent); background: transparent; }
+  .links { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px; margin: 0; padding: 0; list-style: none; }
+  a.optional[href=""] { display: none; }
+
+  .about p { color: var(--dim); max-width: 42em; margin: 0 0 20px; }
+  .faq { margin: 0; max-width: 48em; }
+  .faq dt { font-weight: 600; margin: 24px 0 6px; }
+  .faq dt:first-child { margin-top: 0; }
+  .faq dd { margin: 0; color: var(--dim); }
+  .faq ul { margin: 6px 0 0; padding-left: 20px; }
+  .todo { color: #f0b232; }
+
+  footer { border-top: 1px solid var(--border); color: var(--dim); font-size: 14px; padding: 24px 0 40px; }
+  footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px 24px; }
+  footer a { color: var(--dim); }
+  footer a:hover { color: var(--text); }
+
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="#"><i>cw</i>chartword</a>
+    <nav><a href="#demo">Demo</a><a href="#deployment">Deployment</a><a href="#built-by">Built by</a><a href="#contact">Contact</a></nav>
+  </div>
+</header>
+
+<main>
+  <section class="hero">
+    <div class="wrap">
+      <h1>Backtests that see quotes and latency, not just bars</h1>
+      <p class="lead">chartword replays a strategy on the best bid and ask of every market at every change,
+        at the latency you set, and shows which trades that latency costs.</p>
+      <p class="audience">For prop trading firms, market makers and quant teams that run their own strategies on their own data.</p>
+      <div class="actions">
+        <a class="button" href="#contact">Request a pilot</a>
+        <a class="button outline" href="#demo">Watch the demo</a>
+      </div>
+      <figure>
+        <div class="clip">
+          <video autoplay muted loop playsinline preload="metadata" width="1280" height="764"
+                 poster="media/hero_arbitrage.jpg" aria-label="A triangular arbitrage strategy backtested on 14 markets">
+            <source src="media/hero_arbitrage.mp4" type="video/mp4">
+            <source src="media/hero_arbitrage.webm" type="video/webm">
+          </video>
+        </div>
+        <figcaption>A strategy in Python picks every triangle from 14 markets and is backtested on their quotes. Sample data.</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section class="feature">
+    <div class="wrap">
+      <div class="text">
+        <h2>What latency costs</h2>
+        <p>The same signals run again at each latency you list, for example 0, 1, 5, 20 and 50 ms, so a strategy
+          that looks profitable on bars, but loses to spread and latency once live, is caught before it trades
+          real money. Any window can be opened: the bid and ask of each leg around the decision, and how each
+          order filled.</p>
+      </div>
+      <div class="clip">
+        <video data-lazy muted loop playsinline preload="metadata" width="1280" height="764"
+               poster="media/hero_latency.jpg" aria-label="Result at each latency and one trade's timeline">
+          <source data-src="media/hero_latency.mp4" type="video/mp4">
+          <source data-src="media/hero_latency.webm" type="video/webm">
+        </video>
+      </div>
+    </div>
+  </section>
+
+  <section class="feature">
+    <div class="wrap">
+      <div class="text">
+        <h2>Your tick data</h2>
+        <p>Upload ticks as CSV or Parquet into a project. Columns are matched by name and can be remapped.
+          Only the project's members can read what is imported.</p>
+      </div>
+      <div class="clip">
+        <video data-lazy muted loop playsinline preload="metadata" width="1280" height="764"
+               poster="media/tick_import.jpg" aria-label="A Parquet file of ticks imported into a project">
+          <source data-src="media/tick_import.mp4" type="video/mp4">
+          <source data-src="media/tick_import.webm" type="video/webm">
+        </video>
+      </div>
+    </div>
+  </section>
+
+  <section class="feature">
+    <div class="wrap">
+      <div class="text">
+        <h2>Any time series</h2>
+        <p>A data source is a Python class with <code>history()</code> and <code>live()</code>. This one reads hourly
+          temperature from Open-Meteo; an internal database, a Kafka topic or a vendor API works the same way.
+          HTTP and WebSocket APIs need nothing more; a Kafka or database client is added to the image.</p>
+      </div>
+      <div class="clip">
+        <video data-lazy muted loop playsinline preload="metadata" width="1280" height="764"
+               poster="media/own_data_source.jpg" aria-label="A data source written in Python, connected and charted">
+          <source data-src="media/own_data_source.mp4" type="video/mp4">
+          <source data-src="media/own_data_source.webm" type="video/webm">
+        </video>
+      </div>
+    </div>
+  </section>
+
+  <section class="feature">
+    <div class="wrap">
+      <div class="text">
+        <h2>Strategies in code</h2>
+        <p>A strategy is a function that returns buy and sell signals. The backtest reports return, drawdown,
+          Sharpe, Sortino, Calmar, win rate and the distribution of trade returns.</p>
+      </div>
+      <div class="clip">
+        <video data-lazy muted loop playsinline preload="metadata" width="1280" height="764"
+               poster="media/strategy_code.jpg" aria-label="A strategy written in code and its backtest metrics">
+          <source data-src="media/strategy_code.mp4" type="video/mp4">
+          <source data-src="media/strategy_code.webm" type="video/webm">
+        </video>
+      </div>
+    </div>
+  </section>
+
+  <section class="feature">
+    <div class="wrap">
+      <div class="text">
+        <h2>Or in a form</h2>
+        <p>The form builds the same function: indicators with completion and signatures, parameters, steps and
+          conditions. It writes the code, which stays editable.</p>
+      </div>
+      <div class="clip">
+        <video data-lazy muted loop playsinline preload="metadata" width="1280" height="764"
+               poster="media/strategy_form.jpg" aria-label="A strategy built in a form">
+          <source data-src="media/strategy_form.mp4" type="video/mp4">
+          <source data-src="media/strategy_form.webm" type="video/webm">
+        </video>
+      </div>
+    </div>
+  </section>
+
+  <section class="feature">
+    <div class="wrap">
+      <div class="text">
+        <h2>Indicators</h2>
+        <p>Write an indicator in code or in the form; both edit the same file. It draws over the price or in a
+          panel of its own.</p>
+      </div>
+      <div class="clip">
+        <video data-lazy muted loop playsinline preload="metadata" width="1280" height="764"
+               poster="media/indicators.jpg" aria-label="Indicators in code and in a form, drawn in panels">
+          <source data-src="media/indicators.mp4" type="video/mp4">
+          <source data-src="media/indicators.webm" type="video/webm">
+        </video>
+      </div>
+    </div>
+  </section>
+
+  <section class="feature">
+    <div class="wrap">
+      <div class="text">
+        <h2>Charts</h2>
+        <p>Several markets, indicators and a strategy's signals on one chart, in panels. Any timeframe, such as
+          2h or 7m; changing it redraws the panels at the new timeframe.</p>
+      </div>
+      <div class="clip">
+        <video data-lazy muted loop playsinline preload="metadata" width="1280" height="764"
+               poster="media/chart_editor.jpg" aria-label="A chart with several panels and a timeframe change">
+          <source data-src="media/chart_editor.mp4" type="video/mp4">
+          <source data-src="media/chart_editor.webm" type="video/webm">
+        </video>
+      </div>
+    </div>
+  </section>
+
+  <section class="feature">
+    <div class="wrap">
+      <div class="text">
+        <h2>Shared projects</h2>
+        <p>A project has an owner and members with roles: admin, editor, viewer. Owners and admins manage
+          members, editors change the project, and a viewer reads it and changes nothing.</p>
+      </div>
+      <div class="clip">
+        <video data-lazy muted loop playsinline preload="metadata" width="1280" height="764"
+               poster="media/members.jpg" aria-label="Adding a member to a project with a role">
+          <source data-src="media/members.mp4" type="video/mp4">
+          <source data-src="media/members.webm" type="video/webm">
+        </video>
+      </div>
+    </div>
+  </section>
+
+  <section class="plain demo" id="demo">
+    <div class="wrap">
+      <h2>Full demo</h2>
+      <p>Two and a half minutes, without sound: every part above in order.</p>
+      <button class="lite" type="button" data-video="fqpfvlK2SA8" aria-label="Play the full demo on YouTube">
+        <img src="media/demo-thumb.jpg" alt="" width="1280" height="720" loading="lazy" decoding="async">
+        <span class="play"></span>
+      </button>
+    </div>
+  </section>
+
+  <section class="plain" id="deployment">
+    <div class="wrap">
+      <h2>Your data, your infrastructure</h2>
+      <ul class="points">
+        <li><h3>On your servers</h3>
+          <p>Runs with Docker Compose on your infrastructure: the application, ClickHouse for market data, and
+            two sandbox containers that run all user code outside the application.</p></li>
+        <li><h3>Data never leaves</h3>
+          <p>Ticks, candles, strategies and results are stored in your ClickHouse. There is no telemetry, update
+            check or licence call: the server connects only to the data sources and signal outputs you set up,
+            and the browser loads its chart and editor libraries from public CDNs.</p></li>
+        <li><h3>Your market data</h3>
+          <p>Import ticks from CSV or Parquet files, or write a DataSource class that reads your own database or
+            feed.</p></li>
+        <li><h3>Connects to your OMS</h3>
+          <p>A strategy's signals go to your order management system through a signal hook: each signal is
+            posted as JSON to a URL you choose, or sent over a WebSocket.</p></li>
+        <li><h3>What it does not do</h3>
+          <p>chartword is for research and signal generation. It does not place orders: a strategy's signals are
+            handed to your OMS. You keep execution, risk and capital where they are.</p></li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="plain" id="requirements">
+    <div class="wrap">
+      <h2>Requirements and questions</h2>
+      <dl class="faq">
+        <dt>What do I need to run it?</dt>
+        <dd>A host with Docker Engine 20.10 or newer and the Compose plugin (<code>docker compose</code>). It
+          runs on Linux and has been run on macOS with Docker Desktop. Four containers: the application,
+          ClickHouse 24 and two sandboxes; each sandbox is limited to 2 CPUs and 4 GB of memory by default, and
+          both limits are settings.
+          <span class="todo">TODO: minimum CPU, RAM and disk; Windows.</span></dd>
+
+        <dt>Which data sources come with it?</dt>
+        <dd>Binance, Bybit and WhiteBIT candles; Binance and Bybit funding rates; stocks, ETFs, indices and FX
+          from Yahoo Finance; Nord Pool day-ahead electricity prices from Energinet; crypto Fear &amp; Greed
+          indices. Quotes and a bot's own records are imported from CSV or Parquet, or read from Binance's
+          public trade archive. Anything else is a Python data source of your own.</dd>
+
+        <dt>How is user code isolated?</dt>
+        <dd>Strategies, indicators, data sources, outputs and bar aggregations are never run in the
+          application's process. They run in two sandbox containers:
+          <ul>
+            <li>indicators, strategies, backtests and aggregations: no network at all;</li>
+            <li>data sources and signal outputs: internet access, but no access to the application or the
+              database.</li>
+          </ul>
+          Neither holds database credentials or the application's secrets; a data source or output sees only
+          its own settings, such as an API key you give it. Each worker runs as its own user in a read-only
+          container with every capability dropped, under memory and time limits.</dd>
+
+        <dt>How is it licensed and priced?</dt>
+        <dd>A commercial licence, billed annually per deployment, with setup and support included. Pilots are
+          free. Pricing depends on team size and support level; ask for a quote. The framework underneath,
+          trading-framework, is under the Business Source License 1.1: production and internal use are allowed,
+          offering it to others as a competing hosted platform is not, and it becomes Apache 2.0 on
+          2030-07-25.</dd>
+
+        <dt>How much data and how fast?</dt>
+        <dd><span class="todo">TODO: typical volume handled (ticks or rows, markets at once) and roughly how long
+          a backtest over &lt;period&gt; of tick data takes on &lt;reference hardware&gt;.</span></dd>
+
+        <dt>How are updates delivered?</dt>
+        <dd>As new versions of the chartword repository: pull the new version and run
+          <code>docker compose up -d --build</code>. The image is built on your host, and market data stays in
+          its own Docker volume through the update.</dd>
+      </dl>
+    </div>
+  </section>
+
+  <section class="plain about" id="built-by">
+    <div class="wrap">
+      <h2>Built by</h2>
+      <p>chartword is built by Maksym Holovin, a data engineer with 6+ years in trading and market data:
+        market data pipelines for LSEG (FIX, ITCH, ClickHouse, Snowflake), FIX gateways at Quod Financial,
+        risk data pipelines for a Tier-1 bank.</p>
+      <ul class="links">
+        <li><a href="https://www.linkedin.com/in/maksym-holovin">LinkedIn</a></li>
+        <li><a href="https://github.com/nivolon">GitHub</a></li>
+        <li><a href="https://github.com/nivolon/trading-framework">trading-framework, the open-source framework</a></li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="plain contact" id="contact">
+    <div class="wrap">
+      <h2>30-day pilot on your data</h2>
+      <p>chartword is installed on your infrastructure and connected to your historical ticks. Your team backtests its own strategies with its own latency figures; we help with setup and answer questions. Strategies, data and results never leave your servers.</p>
+      <!-- The call link shows once its href is set. -->
+      <ul class="links">
+        <li><a class="button" href="mailto:chartword.dev@gmail.com">chartword.dev@gmail.com</a></li>
+        <li><a href="https://www.linkedin.com/in/maksym-holovin">LinkedIn</a></li>
+        <li><a class="optional" href="">Book a 20-minute call</a></li>
+      </ul>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>&copy; 2026 chartword</span>
+    <ul class="links">
+      <li><a href="https://github.com/nivolon">GitHub</a></li>
+      <li><a href="https://www.linkedin.com/in/maksym-holovin">LinkedIn</a></li>
+      <li><a href="mailto:chartword.dev@gmail.com">chartword.dev@gmail.com</a></li>
+    </ul>
+  </div>
+</footer>
+
+<script>
+  // Clips below the first screen load when they come near it, and play only while visible.
+  (function () {
+    var still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var videos = Array.prototype.slice.call(document.querySelectorAll('video'));
+    videos.forEach(function (v) {
+      if (still) { v.removeAttribute('autoplay'); v.pause(); v.controls = true; }
+    });
+    var lazy = videos.filter(function (v) { return v.hasAttribute('data-lazy'); });
+    function load(v) {
+      if (v.dataset.loaded) return;
+      v.querySelectorAll('source[data-src]').forEach(function (s) { s.src = s.dataset.src; });
+      v.dataset.loaded = '1';
+      v.load();
+    }
+    if (!('IntersectionObserver' in window)) {
+      lazy.forEach(function (v) { load(v); if (!still) v.play().catch(function () {}); });
+      return;
+    }
+    var near = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) { if (e.isIntersecting) { load(e.target); near.unobserve(e.target); } });
+    }, { rootMargin: '400px 0px' });
+    var seen = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) {
+        if (still) return;
+        if (e.isIntersecting) e.target.play().catch(function () {});
+        else e.target.pause();
+      });
+    }, { threshold: 0.25 });
+    lazy.forEach(function (v) { near.observe(v); });
+    videos.forEach(function (v) { seen.observe(v); });
+  })();
+
+  // The demo's YouTube player loads only when asked for, so the page carries none of it before.
+  document.querySelectorAll('.lite').forEach(function (button) {
+    button.addEventListener('click', function () {
+      var frame = document.createElement('iframe');
+      frame.src = 'https://www.youtube-nocookie.com/embed/' + encodeURIComponent(button.dataset.video) + '?autoplay=1&rel=0';
+      frame.title = 'chartword full demo';
+      frame.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
+      frame.allowFullscreen = true;
+      button.replaceChildren(frame);
+    }, { once: true });
+  });
+</script>
+</body>
+</html>

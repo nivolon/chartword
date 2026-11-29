@@ -1,0 +1,7 @@
+.DS_Store
+videos/raw/
+videos/frames/
+videos/.ffmpeg_path
+media/out/
+*.tmp
+*.part
