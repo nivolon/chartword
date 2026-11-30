@@ -39,16 +39,13 @@ only read.
 ## Before publishing
 
 The page's address (`https://nivolon.github.io/chartword/`), the contact address and the
-LinkedIn link are set in `docs/index.html`, and the address in `media/posts/*.md`. Still to do:
+LinkedIn link are set in `docs/index.html`, and the address in `media/posts/*.md`.
 
-| What | Where |
-|---|---|
-| TODO: minimum CPU, RAM and disk; Windows | `docs/index.html`, Requirements, "What do I need to run it?" |
-| TODO: data volume and backtest speed | `docs/index.html`, Requirements, "How much data and how fast?" |
-| Booking link (optional) | `docs/index.html`, Contact: set the `href` of "Book a 20-minute call"; while it is `""` the link is hidden |
+The booking link is optional: set the `href` of "Book a 20-minute call" in Contact; while it
+is `""` the link is hidden.
 
-TODO items show in yellow on the page. Social previews need the absolute `og:image`
-address; check one with a link preview tool after publishing.
+Social previews need the absolute `og:image` address; check one with a link preview tool
+after publishing.
 
 ## Social cuts
 

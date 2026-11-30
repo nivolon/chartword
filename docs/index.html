@@ -104,7 +104,6 @@
   .faq dt:first-child { margin-top: 0; }
   .faq dd { margin: 0; color: var(--dim); }
   .faq ul { margin: 6px 0 0; padding-left: 20px; }
-  .todo { color: #f0b232; }
 
   footer { border-top: 1px solid var(--border); color: var(--dim); font-size: 14px; padding: 24px 0 40px; }
   footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px 24px; }
@@ -329,8 +328,8 @@
         <dd>A host with Docker Engine 20.10 or newer and the Compose plugin (<code>docker compose</code>). It
           runs on Linux and has been run on macOS with Docker Desktop. Four containers: the application,
           ClickHouse 24 and two sandboxes; each sandbox is limited to 2 CPUs and 4 GB of memory by default, and
-          both limits are settings.
-          <span class="todo">TODO: minimum CPU, RAM and disk; Windows.</span></dd>
+          both limits are settings. Sizing depends on how much history you load; we size it with you during
+          the pilot.</dd>
 
         <dt>Which data sources come with it?</dt>
         <dd>Binance, Bybit and WhiteBIT candles; Binance and Bybit funding rates; stocks, ETFs, indices and FX
@@ -356,10 +355,6 @@
           trading-framework, is under the Business Source License 1.1: production and internal use are allowed,
           offering it to others as a competing hosted platform is not, and it becomes Apache 2.0 on
           2030-07-25.</dd>
-
-        <dt>How much data and how fast?</dt>
-        <dd><span class="todo">TODO: typical volume handled (ticks or rows, markets at once) and roughly how long
-          a backtest over &lt;period&gt; of tick data takes on &lt;reference hardware&gt;.</span></dd>
 
         <dt>How are updates delivered?</dt>
         <dd>As new versions of the chartword repository: pull the new version and run
