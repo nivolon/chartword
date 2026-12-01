@@ -1,7 +1,8 @@
 .DS_Store
-videos/raw/
-videos/frames/
-videos/.ffmpeg_path
-media/out/
 *.tmp
 *.part
+# Only the site (docs/) is published. The recordings, render tools, cut lists, social
+# cuts and post drafts stay on this machine; videos/README.md explains them.
+videos/
+tools/
+media/
